@@ -412,6 +412,16 @@ function readModels(items) {
     .filter(Boolean);
 }
 
+function isDefaultModelOption(item) {
+  if (item.querySelector('[class*="DefaultDescription"]')) return true;
+  const lines = item.innerText
+    .trim()
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter(Boolean);
+  return lines.length >= 2 && /^(?:default|默认|預設)$/i.test(lines[0]);
+}
+
 function getModelMenuDetails(menu) {
   const picker = menu.querySelector('[data-model-picker-view="advanced"]');
   if (!picker) return null;
@@ -419,9 +429,10 @@ function getModelMenuDetails(menu) {
   const trigger = document.getElementById(menu.getAttribute("aria-labelledby"));
   if (!trigger?.matches(MODEL_TRIGGER_SELECTOR)) return null;
 
-  // 具体模型项带有原生提示浮层的 data-state，「默认」单选项没有。
   const models = readModels(
-    [...picker.querySelectorAll('[role="menuitemradio"][data-state]')],
+    [...picker.querySelectorAll('[role="menuitemradio"]')].filter(
+      (item) => !isDefaultModelOption(item),
+    ),
   );
 
   return models.length
